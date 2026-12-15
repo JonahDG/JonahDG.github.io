@@ -1,0 +1,439 @@
+<!-- Tab content: #TimelineSnake  —  included into index.html by assets/js/include.js
+     Experimental alternative to partials/timeline-cv.html: one snaking timeline
+     that scrolls horizontally, newest on the left.
+     To add an entry: copy one <div class="ts-item ..."> block into .ts-track
+     in date order. Type classes: ts-item--edu, ts-item--research, ts-item--teach. -->
+
+<style>
+	#TimelineSnake .ts-legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.5em;
+		margin: 0 0 1em 0;
+		padding: 0;
+		list-style: none;
+		font-size: 0.8em;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: rgba(255,255,255,0.65);
+	}
+	#TimelineSnake .ts-legend li { padding: 0; display: flex; align-items: center; gap: 0.5em; }
+	#TimelineSnake .ts-swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+	/* Type colours */
+	#TimelineSnake { --ts-edu: #6fb7ff; --ts-research: #ffb86b; --ts-teach: #7ee0a1; }
+	#TimelineSnake .ts-swatch--edu      { background: var(--ts-edu); }
+	#TimelineSnake .ts-swatch--research { background: var(--ts-research); }
+	#TimelineSnake .ts-swatch--teach    { background: var(--ts-teach); }
+	#TimelineSnake .ts-item--edu      { --ts-c: var(--ts-edu); }
+	#TimelineSnake .ts-item--research { --ts-c: var(--ts-research); }
+	#TimelineSnake .ts-item--teach    { --ts-c: var(--ts-teach); }
+
+	/* Horizontal scroller, with faded edges to hint there is more */
+	#TimelineSnake .ts-scroller {
+		overflow-x: auto;
+		overflow-y: hidden;
+		scroll-snap-type: x proximity;
+		scrollbar-width: thin;
+		scrollbar-color: rgba(255,255,255,0.3) transparent;
+		-webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
+		mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
+	}
+	#TimelineSnake .ts-track {
+		position: relative;
+		display: flex;
+		width: max-content;
+		padding: 0 40px;
+		height: 560px;            /* JS resets this to fit the tallest card */
+	}
+	#TimelineSnake .ts-line {
+		position: absolute;
+		left: 0; top: 0;
+		pointer-events: none;
+		overflow: visible;
+	}
+	#TimelineSnake .ts-line path {
+		fill: none;
+		stroke: rgba(255,255,255,0.35);
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+
+	/* One column per entry; the node sits on the curve, the card above or below */
+	#TimelineSnake .ts-item {
+		position: relative;
+		flex: 0 0 260px;
+		height: 100%;
+		scroll-snap-align: center;
+	}
+	#TimelineSnake .ts-node {
+		position: absolute;
+		left: 50%;
+		width: 16px; height: 16px;
+		margin: -8px 0 0 -8px;
+		border-radius: 50%;
+		background: var(--ts-c);
+		box-shadow: 0 0 0 4px rgba(27,31,34,0.85), 0 0 12px var(--ts-c);
+		z-index: 2;
+	}
+	#TimelineSnake .ts-card {
+		position: absolute;
+		left: 10px; right: 10px;
+		padding: 1em 1.1em;
+		text-align: center;
+		background: rgba(255,255,255,0.05);
+		border: solid 1px rgba(255,255,255,0.15);
+		border-top: solid 2px var(--ts-c);
+		border-radius: 4px;
+		box-sizing: border-box;
+	}
+	/* Short tick joining card to node */
+	#TimelineSnake .ts-card::after {
+		content: '';
+		position: absolute;
+		left: 50%;
+		width: 1px;
+		height: 22px;
+		background: rgba(255,255,255,0.35);
+	}
+	#TimelineSnake .ts-item.is-up   .ts-card { bottom: calc(50% + var(--ts-amp) + 22px); }
+	#TimelineSnake .ts-item.is-up   .ts-card::after { top: 100%; }
+	#TimelineSnake .ts-item.is-down .ts-card { top: calc(50% + var(--ts-amp) + 22px); }
+	#TimelineSnake .ts-item.is-down .ts-card::after { bottom: 100%; }
+	#TimelineSnake .ts-item.is-up   .ts-node { top: calc(50% - var(--ts-amp)); }
+	#TimelineSnake .ts-item.is-down .ts-node { top: calc(50% + var(--ts-amp)); }
+
+	/* Text — reset theme margins, then match the old timeline's look */
+	#TimelineSnake .ts-card p { margin: 0; padding: 0; }
+	#TimelineSnake .ts-card > * + * { margin-top: 0.4em; }
+	#TimelineSnake .ts-dates {
+		font-size: 0.7em;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+		color: rgba(255,255,255,0.5);
+	}
+	#TimelineSnake .ts-title {
+		font-size: 1.05em;
+		color: #ffffff;
+		line-height: 1.3;
+	}
+	#TimelineSnake .ts-where {
+		font-size: 0.8em;
+		color: rgba(255,255,255,0.65);
+		line-height: 1.4;
+	}
+	#TimelineSnake .ts-info {
+		font-size: 0.75em;
+		color: rgba(255,255,255,0.55);
+		line-height: 1.45;
+	}
+
+	/* Expandable cards: click to reveal .ts-more; the column widens while open */
+	#TimelineSnake .ts-item { transition: flex-basis 0.35s ease; }
+	#TimelineSnake .ts-item.is-open { flex-basis: 380px; }
+	#TimelineSnake .ts-card.is-expandable {
+		cursor: pointer;
+		transition: background-color 0.2s, border-color 0.2s;
+	}
+	#TimelineSnake .ts-card.is-expandable:hover,
+	#TimelineSnake .ts-card.is-expandable:focus-visible {
+		background-color: rgba(255,255,255,0.09);
+		border-color: rgba(255,255,255,0.3);
+		border-top-color: var(--ts-c);
+		outline: none;
+	}
+	#TimelineSnake .ts-more {
+		display: grid;
+		grid-template-rows: 0fr;
+		transition: grid-template-rows 0.35s ease;
+	}
+	#TimelineSnake .ts-card > .ts-more { margin-top: 0; }
+	#TimelineSnake .ts-item.is-open .ts-more { grid-template-rows: 1fr; }
+	#TimelineSnake .ts-more-inner { overflow: hidden; min-height: 0; }
+	#TimelineSnake .ts-more-inner > p { margin-top: 0.4em; }
+	#TimelineSnake .ts-more-inner > p:first-child {
+		margin-top: 0.9em;
+		padding-top: 0.8em;
+		border-top: solid 1px rgba(255,255,255,0.15);
+	}
+	#TimelineSnake .ts-more-label {
+		font-size: 0.65em;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+		color: var(--ts-c);
+	}
+	#TimelineSnake .ts-toggle {
+		font-size: 0.65em;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+		color: rgba(255,255,255,0.5);
+	}
+	#TimelineSnake .ts-toggle .icon { display: inline-block; transition: transform 0.3s; }
+	#TimelineSnake .ts-item.is-open .ts-toggle .icon { transform: rotate(180deg); }
+
+	/* Controls, same style as the old carousels */
+	#TimelineSnake .ts-controls {
+		display: flex;
+		justify-content: center;
+		gap: 1.5em;
+		margin: 1em 0 2em 0;
+	}
+	#TimelineSnake .ts-btn {
+		width: 40px; height: 40px;
+		border-radius: 50%;
+		border: solid 1px rgba(255,255,255,0.3);
+		background: transparent;
+		color: #ffffff;
+		cursor: pointer;
+		font-size: 1em;
+		line-height: 1;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		transition: background-color 0.2s, border-color 0.2s, opacity 0.2s;
+		padding: 0;
+		box-shadow: none;
+	}
+	#TimelineSnake .ts-btn:hover {
+		background-color: rgba(255,255,255,0.075);
+		border-color: rgba(255,255,255,0.5);
+	}
+	#TimelineSnake .ts-btn:disabled { opacity: 0.3; cursor: default; }
+
+	#TimelineSnake .cv-actions { text-align: center; margin-top: 1em; }
+
+	@media screen and (max-width: 736px) {
+		#TimelineSnake .ts-item { flex-basis: 200px; }
+	}
+</style>
+
+<h2 class="major">Timeline</h2>
+
+<ul class="ts-legend">
+	<li><span class="ts-swatch ts-swatch--edu"></span>Education</li>
+	<li><span class="ts-swatch ts-swatch--research"></span>Research</li>
+	<li><span class="ts-swatch ts-swatch--teach"></span>Teaching</li>
+</ul>
+
+<div class="ts-scroller" tabindex="0" aria-label="Timeline, scroll sideways">
+	<div class="ts-track">
+		<svg class="ts-line" aria-hidden="true"><path></path></svg>
+
+		<!-- TODO: fill in start date and project -->
+		<div class="ts-item ts-item--edu">
+			<span class="ts-node"></span>
+			<div class="ts-card">
+				<p class="ts-dates">[Start date] — Present</p>
+				<p class="ts-title">PhD, Astrostatistics</p>
+				<p class="ts-where">Macquarie University · Sydney, NSW, Australia</p>
+			</div>
+		</div>
+
+		<!-- Expandable card: everything inside .ts-more shows when clicked -->
+		<div class="ts-item ts-item--edu">
+			<span class="ts-node"></span>
+			<div class="ts-card is-expandable">
+				<p class="ts-dates">July 2025 — June 2026</p>
+				<p class="ts-title">Master of Research, Astrostatistics</p>
+				<p class="ts-where">Macquarie University · Sydney, NSW, Australia</p>
+				<div class="ts-more"><div class="ts-more-inner">
+					<p class="ts-more-label">Thesis</p>
+					<p class="ts-title">Deconvolution with Machine Learning for High Angular Resolution Imaging</p>
+					<p class="ts-where">Supervisor: Benjamin Pope</p>
+					<p class="ts-info">Imaging the fine structure of protoplanetary disks takes milliarcsecond resolution, which pushes both instruments and image-reconstruction methods to their limits. I built <em>frito</em>, a deconvolution tool for JWST's Aperture Masking Interferometer (AMI) that extends <em>amigo</em>, a differentiable calibration model, and <em>dorito</em>, a regularised maximum-likelihood deconvolution framework. Rather than updating image pixels directly, <em>frito</em> optimises the latent space of a trained autoencoder, decoding it into an image that is fit to the calibrated pixel- or Fourier-space data by gradient descent; MCMC then maps out a distribution of plausible reconstructions. I validated it on EMNIST handwriting and simulated disks, then applied it to JWST/AMI observations of PDS 70, HD 135344B and HD 100546.</p>
+				</div></div>
+				<p class="ts-toggle"><span class="ts-toggle-text">Thesis</span> <span class="icon solid fa-chevron-down"></span></p>
+			</div>
+		</div>
+
+		<div class="ts-item ts-item--research">
+			<span class="ts-node"></span>
+			<div class="ts-card">
+				<p class="ts-dates">October 2022 — May 2025</p>
+				<p class="ts-title">Light-curve Variability Analysis</p>
+				<p class="ts-where">Guest Researcher · Adrian Price-Whelan · Flatiron Institute · New York, NY, USA</p>
+				<p class="ts-info">Analyzing binary-star parameter sampling generated from SDSS-IV APOGEE radial-velocity data using The Joker to better understand light-curve variability in TESS binary candidates</p>
+			</div>
+		</div>
+
+		<div class="ts-item ts-item--edu">
+			<span class="ts-node"></span>
+			<div class="ts-card">
+				<p class="ts-dates">September 2022 — March 2024</p>
+				<p class="ts-title">Master of Science, Data Science</p>
+				<p class="ts-where">University of Denver · Denver, CO, USA</p>
+			</div>
+		</div>
+
+		<div class="ts-item ts-item--research">
+			<span class="ts-node"></span>
+			<div class="ts-card">
+				<p class="ts-dates">March 2020 — May 2025</p>
+				<p class="ts-title">Light-curve Variability Analysis</p>
+				<p class="ts-where">Research Assistant · David W. Hogg · New York University · New York, NY, USA</p>
+				<p class="ts-info">Analyzing binary-star parameter sampling generated from SDSS-IV APOGEE radial-velocity data using The Joker to better understand light-curve variability in TESS binary candidates</p>
+			</div>
+		</div>
+
+		<div class="ts-item ts-item--edu">
+			<span class="ts-node"></span>
+			<div class="ts-card">
+				<p class="ts-dates">September 2018 — May 2022</p>
+				<p class="ts-title">Bachelor of Science, Physics with a Minor in Astronomy</p>
+				<p class="ts-where">New York University · New York, NY, USA</p>
+			</div>
+		</div>
+
+		<div class="ts-item ts-item--edu">
+			<span class="ts-node"></span>
+			<div class="ts-card">
+				<p class="ts-dates">August 2014 — May 2018</p>
+				<p class="ts-title">Highschool Diploma</p>
+				<p class="ts-where">Desert Mountain High School · Scottsdale, AZ, USA</p>
+			</div>
+		</div>
+
+		<!-- Teaching entry template (put it in date order):
+		<div class="ts-item ts-item--teach">
+			<span class="ts-node"></span>
+			<div class="ts-card">
+				<p class="ts-dates">YEAR — YEAR</p>
+				<p class="ts-title">[Role / course]</p>
+				<p class="ts-where">[Institution · City]</p>
+				<p class="ts-info">[Optional description]</p>
+			</div>
+		</div>
+		-->
+
+	</div>
+</div>
+
+<div class="ts-controls">
+	<button class="ts-btn ts-prev" aria-label="Newer">
+		<span class="icon solid fa-chevron-left"></span>
+	</button>
+	<button class="ts-btn ts-next" aria-label="Older">
+		<span class="icon solid fa-chevron-right"></span>
+	</button>
+</div>
+
+<h3 class="major">CV</h3>
+<ul class="actions cv-actions">
+	<li><a href="images/research/GoldfineJonah_TeachingCV_1125.pdf" class="button primary icon solid fa-download" download>Download CV</a></li>
+</ul>
+
+<script>
+	(function() {
+		var root = document.getElementById('TimelineSnake');
+		if (!root) return;
+		var scroller = root.querySelector('.ts-scroller');
+		var track = root.querySelector('.ts-track');
+		var svg = root.querySelector('.ts-line');
+		var path = svg.querySelector('path');
+		var items = track.querySelectorAll('.ts-item');
+		var prev = root.querySelector('.ts-prev');
+		var next = root.querySelector('.ts-next');
+		var AMP = 45, GAP = 22;   // wave amplitude and card-to-node gap (px)
+
+		track.style.setProperty('--ts-amp', AMP + 'px');
+		for (var i = 0; i < items.length; i++)
+			items[i].classList.add(i % 2 === 0 ? 'is-up' : 'is-down');
+
+		function draw() {
+			if (!scroller.offsetWidth) return;   // tab hidden; redraw when shown
+
+			// Make the track tall enough for the tallest card on either side
+			var tallest = 0;
+			for (var i = 0; i < items.length; i++)
+				tallest = Math.max(tallest, items[i].querySelector('.ts-card').offsetHeight);
+			var h = 2 * (tallest + AMP + GAP + 10);
+			track.style.height = h + 'px';
+
+			var w = track.scrollWidth, mid = h / 2;
+			svg.setAttribute('width', w);
+			svg.setAttribute('height', h);
+
+			// Smooth wave through each node: horizontal tangents at the crests
+			var pts = [];
+			for (var i = 0; i < items.length; i++) {
+				var it = items[i];
+				pts.push([it.offsetLeft + it.offsetWidth / 2, mid + (i % 2 === 0 ? -AMP : AMP)]);
+			}
+			if (!pts.length) return;
+			var half = items[0].offsetWidth / 2;
+			var d = 'M' + (pts[0][0] - half) + ',' + mid +
+			        ' Q' + (pts[0][0] - half / 2) + ',' + pts[0][1] + ' ' + pts[0][0] + ',' + pts[0][1];
+			for (var i = 1; i < pts.length; i++) {
+				var a = pts[i - 1], b = pts[i], cx = (b[0] - a[0]) / 2;
+				d += ' C' + (a[0] + cx) + ',' + a[1] + ' ' + (b[0] - cx) + ',' + b[1] + ' ' + b[0] + ',' + b[1];
+			}
+			var last = pts[pts.length - 1];
+			d += ' Q' + (last[0] + half / 2) + ',' + last[1] + ' ' + (last[0] + half) + ',' + mid;
+			path.setAttribute('d', d);
+			updateButtons();
+		}
+
+		function updateButtons() {
+			prev.disabled = scroller.scrollLeft <= 2;
+			next.disabled = scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 2;
+		}
+
+		function step(dir) {
+			scroller.scrollBy({ left: dir * items[0].offsetWidth, behavior: 'smooth' });
+		}
+		prev.addEventListener('click', function() { step(-1); });
+		next.addEventListener('click', function() { step(1); });
+		scroller.addEventListener('scroll', updateButtons, { passive: true });
+		scroller.addEventListener('keydown', function(e) {
+			if (e.key === 'ArrowLeft')  { step(-1); e.preventDefault(); }
+			if (e.key === 'ArrowRight') { step(1);  e.preventDefault(); }
+		});
+
+		// Vertical mouse wheel scrolls the timeline sideways
+		scroller.addEventListener('wheel', function(e) {
+			if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+				var before = scroller.scrollLeft;
+				scroller.scrollLeft += e.deltaY;
+				if (scroller.scrollLeft !== before) e.preventDefault();
+			}
+		}, { passive: false });
+
+		// The tab starts hidden (size 0), so redraw whenever its size changes
+		// Expandable cards
+		var expandables = track.querySelectorAll('.ts-card.is-expandable');
+		for (var i = 0; i < expandables.length; i++) (function(card) {
+			var item = card.parentNode;
+			card.setAttribute('role', 'button');
+			card.setAttribute('tabindex', '0');
+			card.setAttribute('aria-expanded', 'false');
+			function toggle() {
+				var open = item.classList.toggle('is-open');
+				card.setAttribute('aria-expanded', open);
+				card.querySelector('.ts-toggle-text').textContent = open ? 'Close' : 'Thesis';
+				// Keep the opened card in view once it has widened
+				if (open) setTimeout(function() {
+					var l = item.offsetLeft, r = l + item.offsetWidth;
+					if (l < scroller.scrollLeft || r > scroller.scrollLeft + scroller.clientWidth)
+						scroller.scrollTo({ left: l - (scroller.clientWidth - item.offsetWidth) / 2, behavior: 'smooth' });
+				}, 380);
+			}
+			card.addEventListener('click', function(e) {
+				if (e.target.closest('a')) return;   // let links inside work
+				toggle();
+			});
+			card.addEventListener('keydown', function(e) {
+				if (e.key === 'Enter' || e.key === ' ') { toggle(); e.preventDefault(); e.stopPropagation(); }
+			});
+		})(expandables[i]);
+
+		// Redraw whenever the tab is shown, a card opens/closes, or the window resizes
+		if (window.ResizeObserver) {
+			var ro = new ResizeObserver(draw);
+			ro.observe(scroller);
+			ro.observe(track);
+			for (var i = 0; i < items.length; i++) ro.observe(items[i].querySelector('.ts-card'));
+		}
+		window.addEventListener('resize', draw);
+		draw();
+	})();
+</script>

@@ -31,34 +31,151 @@
 
 
 <h2 class="major">Pets and Animal Friends</h2>
-	<!-- <div class="row">
-		<div class="column">
-			<img src="images/animals/54750AC4-B174-4210-9597-B8DCED5C8BB0.jpg" style="height:500px">
-			<img src="images/pic02.jpg" style="height:75px">         			
-		</div>
-		<div class="column">
+<style>
+	.animal-gallery {
+		position: relative;
+		margin-bottom: 2em;
+		outline: none;
+	}
+	/* Fixed-height frame; each photo is scaled to fit without cropping */
+	.animal-gallery .ag-frame {
+		position: relative;
+		height: 500px;
+		touch-action: pan-y;
+	}
+	.animal-gallery .ag-frame img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		opacity: 0;
+		transition: opacity 0.4s ease;
+		pointer-events: none;
+	}
+	.animal-gallery .ag-frame img.active { opacity: 1; }
+	@media screen and (max-width: 736px) {
+		.animal-gallery .ag-frame { height: 320px; }
+	}
 
-		</div>
-	</div> -->
-	<div class="row">
+	/* Controls: same look as the timeline carousels */
+	.animal-gallery .ag-controls {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		margin-top: 1em;
+		gap: 1.5em;
+	}
+	.animal-gallery .ag-btn {
+		width: 40px; height: 40px;
+		border-radius: 50%;
+		border: solid 1px rgba(255,255,255,0.3);
+		background: transparent;
+		color: #ffffff;
+		cursor: pointer;
+		font-size: 1em;
+		line-height: 1;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		transition: background-color 0.2s, border-color 0.2s;
+		padding: 0;
+		box-shadow: none;
+	}
+	.animal-gallery .ag-btn:hover {
+		background-color: rgba(255,255,255,0.075);
+		border-color: rgba(255,255,255,0.5);
+	}
+	.animal-gallery .ag-dots {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 10px;
+	}
+	.animal-gallery .ag-dot {
+		width: 9px; height: 9px;
+		min-width: 0;
+		border-radius: 50%;
+		background: rgba(255,255,255,0.3);
+		border: none;
+		padding: 0;
+		cursor: pointer;
+		box-shadow: none;
+		transition: background-color 0.2s;
+	}
+	.animal-gallery .ag-dot.active { background: #ffffff; }
+</style>
 
-		<div class="column">
-			<img src="images/animals/54750AC4-B174-4210-9597-B8DCED5C8BB0.jpg" style="height:500px">
-			<img src="images/animals/IMG_8275.jpeg" style="height:500px">
-			<img src="images/animals/IMG_9096.jpeg" style="height:500px">
-			<img src="images/animals/IMG_9989.jpeg" style="height:750px">
-			<img src="images/animals/IMG_8477.jpeg" style="height:750px">
-			<img src="images/animals/IMG_9211.jpeg" style="height:375px">
-			<img src="images/animals/IMG_8975.jpeg" style="height:375px">
-			<img src="images/animals/IMG_9988.jpeg" style="height:375px">
-			<img src="images/animals/IMG_8812.jpeg" style="height:375px">
-			<img src="images/animals/IMG_9242.jpeg" style="height:375px">
-		</div>
-
-		<!-- <div class="column">
-			<img src="images/pic01.jpg" style="height:75px">
-			<img src="images/pic02.jpg" style="height:75px">
-			<img src="images/pic03.jpg" style="height:75px">
-		</div> -->
-
+<!-- To add a photo: drop it in images/animals/ and add an <img> line below. -->
+<div class="animal-gallery" tabindex="0" aria-label="Pets and animal friends photo gallery">
+	<div class="ag-frame">
+			<img src="images/animals/54750AC4-B174-4210-9597-B8DCED5C8BB0.jpg" alt="Animal friend 1" />
+			<img src="images/animals/IMG_8275.jpeg" alt="Animal friend 2" loading="lazy" />
+			<img src="images/animals/IMG_9096.jpeg" alt="Animal friend 3" loading="lazy" />
+			<img src="images/animals/IMG_9989.jpeg" alt="Animal friend 4" loading="lazy" />
+			<img src="images/animals/IMG_8477.jpeg" alt="Animal friend 5" loading="lazy" />
+			<img src="images/animals/IMG_9211.jpeg" alt="Animal friend 6" loading="lazy" />
+			<img src="images/animals/IMG_8975.jpeg" alt="Animal friend 7" loading="lazy" />
+			<img src="images/animals/IMG_8812.jpeg" alt="Animal friend 8" loading="lazy" />
+			<img src="images/animals/IMG_9242.jpeg" alt="Animal friend 9" loading="lazy" />
 	</div>
+	<div class="ag-controls">
+		<button class="ag-btn ag-prev" aria-label="Previous photo">
+			<span class="icon solid fa-chevron-left"></span>
+		</button>
+		<div class="ag-dots"></div>
+		<button class="ag-btn ag-next" aria-label="Next photo">
+			<span class="icon solid fa-chevron-right"></span>
+		</button>
+	</div>
+</div>
+
+<script>
+	(function() {
+		var g = document.querySelector('.animal-gallery');
+		if (!g) return;
+		var imgs = g.querySelectorAll('.ag-frame img');
+		var dotsWrap = g.querySelector('.ag-dots');
+		var n = imgs.length, idx = 0;
+
+		for (var i = 0; i < n; i++) {
+			var d = document.createElement('button');
+			d.className = 'ag-dot';
+			d.setAttribute('aria-label', 'Go to photo ' + (i + 1));
+			(function(j) { d.addEventListener('click', function() { go(j); }); })(i);
+			dotsWrap.appendChild(d);
+		}
+
+		function go(i) {
+			idx = (i + n) % n;   // wrap around at both ends
+			for (var k = 0; k < n; k++) {
+				imgs[k].classList.toggle('active', k === idx);
+				dotsWrap.children[k].classList.toggle('active', k === idx);
+			}
+			// Start fetching the next photo so it is ready
+			imgs[(idx + 1) % n].loading = 'eager';
+		}
+
+		g.querySelector('.ag-prev').addEventListener('click', function() { go(idx - 1); });
+		g.querySelector('.ag-next').addEventListener('click', function() { go(idx + 1); });
+
+		// Arrow keys when the gallery has focus
+		g.addEventListener('keydown', function(e) {
+			if (e.key === 'ArrowLeft') { go(idx - 1); e.preventDefault(); }
+			if (e.key === 'ArrowRight') { go(idx + 1); e.preventDefault(); }
+		});
+
+		// Swipe on touch screens
+		var x0 = null;
+		var frame = g.querySelector('.ag-frame');
+		frame.addEventListener('touchstart', function(e) { x0 = e.touches[0].clientX; }, { passive: true });
+		frame.addEventListener('touchend', function(e) {
+			if (x0 === null) return;
+			var dx = e.changedTouches[0].clientX - x0;
+			if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1));
+			x0 = null;
+		});
+
+		go(0);
+	})();
+</script>

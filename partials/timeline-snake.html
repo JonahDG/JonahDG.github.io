@@ -1,6 +1,6 @@
 <!-- Tab content: #TimelineSnake  —  included into index.html by assets/js/include.js
      Experimental alternative to partials/timeline-cv.html: one snaking timeline
-     that scrolls horizontally, newest on the left.
+     that scrolls horizontally, oldest on the left; opens scrolled to the newest (right).
      To add an entry: copy one <div class="ts-item ..."> block into .ts-track
      in date order. Type classes: ts-item--edu, ts-item--research, ts-item--teach. -->
 
@@ -108,7 +108,8 @@
 	#TimelineSnake .ts-card > * + * { margin-top: 0.4em; }
 	#TimelineSnake .ts-dates {
 		font-size: 0.7em;
-		letter-spacing: 0.2em;
+		letter-spacing: 0.15em;
+		white-space: nowrap;      /* dates never wrap */
 		text-transform: uppercase;
 		color: rgba(255,255,255,0.5);
 	}
@@ -117,6 +118,12 @@
 		color: #ffffff;
 		line-height: 1.3;
 	}
+
+	/* Line breaks fall between chunks first (e.g. "Master of Science," | "Data Science");
+	   a chunk only breaks inside itself if it is wider than the whole card. */
+	#TimelineSnake .ts-chunk { display: inline-block; }
+	#TimelineSnake .ts-title,
+	#TimelineSnake .ts-where { text-wrap: balance; }
 	#TimelineSnake .ts-where {
 		font-size: 0.8em;
 		color: rgba(255,255,255,0.65);
@@ -162,6 +169,27 @@
 		text-transform: uppercase;
 		color: var(--ts-c);
 	}
+	#TimelineSnake .ts-link {
+		color: #ffffff;
+		border-bottom: dotted 1px rgba(255,255,255,0.5);
+		text-decoration: none;
+	}
+	#TimelineSnake .ts-link:hover { border-bottom-color: transparent; color: var(--ts-c); }
+	#TimelineSnake .ts-link .icon { font-size: 0.7em; vertical-align: 0.15em; }
+	#TimelineSnake .ts-list { list-style: none; margin: 0.4em 0 0 0; padding: 0; text-align: center; }
+	#TimelineSnake .ts-list li { padding: 0; margin: 0; }
+	#TimelineSnake .ts-list li + li { margin-top: 0.8em; }
+	#TimelineSnake .ts-list p { margin: 0; }
+	#TimelineSnake .ts-list-name { font-size: 0.9em; color: #ffffff; line-height: 1.3; text-wrap: balance; }
+	#TimelineSnake .ts-list-when {
+		font-size: 0.6em;
+		letter-spacing: 0.15em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		color: rgba(255,255,255,0.5);
+		margin-top: 0.2em !important;
+	}
+	#TimelineSnake .ts-list-info { font-size: 0.75em; color: rgba(255,255,255,0.6); line-height: 1.45; margin-top: 0.2em !important; }
 	#TimelineSnake .ts-toggle {
 		font-size: 0.65em;
 		letter-spacing: 0.2em;
@@ -203,7 +231,8 @@
 	#TimelineSnake .cv-actions { text-align: center; margin-top: 1em; }
 
 	@media screen and (max-width: 736px) {
-		#TimelineSnake .ts-item { flex-basis: 200px; }
+		#TimelineSnake .ts-item { flex-basis: 220px; }
+		#TimelineSnake .ts-dates { letter-spacing: 0.08em; }
 	}
 </style>
 
@@ -211,7 +240,7 @@
 
 <ul class="ts-legend">
 	<li><span class="ts-swatch ts-swatch--edu"></span>Education</li>
-	<li><span class="ts-swatch ts-swatch--research"></span>Research</li>
+	<li><span class="ts-swatch ts-swatch--research"></span>Research Affiliations</li>
 	<li><span class="ts-swatch ts-swatch--teach"></span>Teaching</li>
 </ul>
 
@@ -219,13 +248,125 @@
 	<div class="ts-track">
 		<svg class="ts-line" aria-hidden="true"><path></path></svg>
 
-		<!-- TODO: fill in start date and project -->
 		<div class="ts-item ts-item--edu">
 			<span class="ts-node"></span>
 			<div class="ts-card">
-				<p class="ts-dates">[Start date] — Present</p>
-				<p class="ts-title">PhD, Astrostatistics</p>
-				<p class="ts-where">Macquarie University · Sydney, NSW, Australia</p>
+				<p class="ts-dates">Aug 2014 — May 2018</p>
+				<p class="ts-title"><span class="ts-chunk">Highschool</span> <span class="ts-chunk">Diploma</span></p>
+				<p class="ts-where">Desert Mountain High School<br>Scottsdale, AZ, USA</p>
+			</div>
+		</div>
+
+		<div class="ts-item ts-item--edu">
+			<span class="ts-node"></span>
+			<div class="ts-card">
+				<p class="ts-dates">Sep 2018 — May 2022</p>
+				<p class="ts-title"><span class="ts-chunk">Bachelor of Science,</span> <span class="ts-chunk">Physics</span> <span class="ts-chunk">with a Minor in Astronomy</span></p>
+				<p class="ts-where">New York University<br>New York, NY, USA</p>
+			</div>
+		</div>
+
+		<div class="ts-item ts-item--research">
+			<span class="ts-node"></span>
+			<div class="ts-card">
+				<p class="ts-dates">Mar 2020 — May 2025</p>
+				<p class="ts-title">Research Assistant</p>
+				<p class="ts-where">Center for Cosmology &amp; Particle Physics<br>New York University</p>
+				<p class="ts-where">Supervisor: David W. Hogg</p>
+			</div>
+		</div>
+
+		<div class="ts-item ts-item--teach">
+			<span class="ts-node"></span>
+			<div class="ts-card is-expandable">
+				<p class="ts-dates">Sep 2021 — May 2022</p>
+				<p class="ts-title">Group Tutor</p>
+				<p class="ts-where">New York University</p>
+				<div class="ts-more"><div class="ts-more-inner">
+					<p class="ts-more-label">Subjects</p>
+					<ul class="ts-list">
+						<li>
+						<p class="ts-list-name"><span class="ts-chunk">General Physics I–II</span></p>
+						<p class="ts-list-info">Kinematics and E&amp;M for non-physics science majors, in groups of 1–10</p>
+						</li>
+					</ul>
+				</div></div>
+				<p class="ts-toggle"><span class="ts-toggle-text">Subjects</span> <span class="icon solid fa-chevron-down"></span></p>
+			</div>
+		</div>
+
+		<div class="ts-item ts-item--edu">
+			<span class="ts-node"></span>
+			<div class="ts-card">
+				<p class="ts-dates">Sep 2022 — Mar 2024</p>
+				<p class="ts-title"><span class="ts-chunk">Master of Science,</span> <span class="ts-chunk">Data Science</span></p>
+				<p class="ts-where">University of Denver<br>Denver, CO, USA</p>
+			</div>
+		</div>
+
+		<div class="ts-item ts-item--teach">
+			<span class="ts-node"></span>
+			<div class="ts-card is-expandable">
+				<p class="ts-dates">Sep 2022 — May 2024</p>
+				<p class="ts-title">Adjunct Instructor</p>
+				<p class="ts-where">New York University</p>
+				<div class="ts-more"><div class="ts-more-inner">
+					<p class="ts-more-label">Courses</p>
+					<ul class="ts-list">
+						<li>
+						<p class="ts-list-name"><span class="ts-chunk">Quarks to Cosmos</span> <span class="ts-chunk">Lab &amp; Recitation</span></p>
+						<p class="ts-list-when">Sep 2022 — May 2023</p>
+						<p class="ts-list-info">The Big Bang and expanding universe; formation and evolution of stars and planets; particle physics</p>
+						</li>
+						<li>
+						<p class="ts-list-name"><span class="ts-chunk">Physics III</span> <span class="ts-chunk">Recitation</span></p>
+						<p class="ts-list-when">Sep 2023 — Dec 2023</p>
+						<p class="ts-list-info">Harmonic and coupled oscillators; waves; Fourier series and transforms; reflection, diffraction and interference</p>
+						</li>
+						<li>
+						<p class="ts-list-name"><span class="ts-chunk">General Physics II</span> <span class="ts-chunk">Recitation &amp; Lab</span></p>
+						<p class="ts-list-when">Jan 2024 — May 2024</p>
+						<p class="ts-list-info">Electro- and magnetostatics; electromagnetic waves; lenses; circuits and Kirchhoff’s laws</p>
+						</li>
+					</ul>
+				</div></div>
+				<p class="ts-toggle"><span class="ts-toggle-text">Courses</span> <span class="icon solid fa-chevron-down"></span></p>
+			</div>
+		</div>
+
+		<div class="ts-item ts-item--research">
+			<span class="ts-node"></span>
+			<div class="ts-card">
+				<p class="ts-dates">Oct 2022 — May 2025</p>
+				<p class="ts-title">Guest Researcher</p>
+				<p class="ts-where">Center for Computational Astrophysics<br>Flatiron Institute</p>
+				<p class="ts-where">Supervisors: <span class="ts-chunk">David W. Hogg &amp;</span> <span class="ts-chunk">Adrian Price-Whelan</span></p>
+			</div>
+		</div>
+
+		<div class="ts-item ts-item--teach">
+			<span class="ts-node"></span>
+			<div class="ts-card is-expandable">
+				<p class="ts-dates">Aug 2024 — May 2025</p>
+				<p class="ts-title">Private Tutor</p>
+				<p class="ts-where">Varsity Tutors</p>
+				<div class="ts-more"><div class="ts-more-inner">
+					<p class="ts-more-label">Subjects</p>
+					<ul class="ts-list">
+						<li>
+						<p class="ts-list-name"><span class="ts-chunk">Mathematics</span></p>
+						<p class="ts-list-info">Through Calculus III and Linear Algebra</p>
+						</li>
+						<li>
+						<p class="ts-list-name"><span class="ts-chunk">Science</span></p>
+						<p class="ts-list-info">Elementary through high-school sciences; all levels of physics and astronomy</p>
+						</li>
+						<li>
+						<p class="ts-list-name"><span class="ts-chunk">Data Science &amp;</span> <span class="ts-chunk">Machine Learning</span></p>
+						</li>
+					</ul>
+				</div></div>
+				<p class="ts-toggle"><span class="ts-toggle-text">Subjects</span> <span class="icon solid fa-chevron-down"></span></p>
 			</div>
 		</div>
 
@@ -233,14 +374,47 @@
 		<div class="ts-item ts-item--edu">
 			<span class="ts-node"></span>
 			<div class="ts-card is-expandable">
-				<p class="ts-dates">July 2025 — June 2026</p>
-				<p class="ts-title">Master of Research, Astrostatistics</p>
-				<p class="ts-where">Macquarie University · Sydney, NSW, Australia</p>
+				<p class="ts-dates">Jul 2025 — Jun 2026</p>
+				<p class="ts-title"><span class="ts-chunk">Master of Research,</span> <span class="ts-chunk">Astrostatistics</span></p>
+				<p class="ts-where">Macquarie University<br>Sydney, NSW, Australia</p>
 				<div class="ts-more"><div class="ts-more-inner">
 					<p class="ts-more-label">Thesis</p>
-					<p class="ts-title">Deconvolution with Machine Learning for High Angular Resolution Imaging</p>
+					<p class="ts-title"><a class="ts-link" href="https://doi.org/10.25949/34001172" target="_blank" rel="noopener"><span class="ts-chunk">Deconvolution with</span> <span class="ts-chunk">Machine Learning</span> <span class="ts-chunk">for High Angular</span> <span class="ts-chunk">Resolution Imaging</span> <span class="icon solid fa-arrow-up-right-from-square"></span></a></p>
 					<p class="ts-where">Supervisor: Benjamin Pope</p>
-					<p class="ts-info">Imaging the fine structure of protoplanetary disks takes milliarcsecond resolution, which pushes both instruments and image-reconstruction methods to their limits. I built <em>frito</em>, a deconvolution tool for JWST's Aperture Masking Interferometer (AMI) that extends <em>amigo</em>, a differentiable calibration model, and <em>dorito</em>, a regularised maximum-likelihood deconvolution framework. Rather than updating image pixels directly, <em>frito</em> optimises the latent space of a trained autoencoder, decoding it into an image that is fit to the calibrated pixel- or Fourier-space data by gradient descent; MCMC then maps out a distribution of plausible reconstructions. I validated it on EMNIST handwriting and simulated disks, then applied it to JWST/AMI observations of PDS 70, HD 135344B and HD 100546.</p>
+				</div></div>
+				<p class="ts-toggle"><span class="ts-toggle-text">Thesis</span> <span class="icon solid fa-chevron-down"></span></p>
+			</div>
+		</div>
+
+		<!-- TODO: fill in the Macquarie course(s) -->
+		<div class="ts-item ts-item--teach">
+			<span class="ts-node"></span>
+			<div class="ts-card is-expandable">
+				<p class="ts-dates">Feb 2026 — Present</p>
+				<p class="ts-title">Casual Instructor</p>
+				<p class="ts-where">Macquarie University</p>
+				<div class="ts-more"><div class="ts-more-inner">
+					<p class="ts-more-label">Courses</p>
+					<ul class="ts-list">
+						<li>
+						<p class="ts-list-name">[Course name]</p>
+						<p class="ts-list-info">[Topics]</p>
+						</li>
+					</ul>
+				</div></div>
+				<p class="ts-toggle"><span class="ts-toggle-text">Courses</span> <span class="icon solid fa-chevron-down"></span></p>
+			</div>
+		</div>
+
+		<div class="ts-item ts-item--edu">
+			<span class="ts-node"></span>
+			<div class="ts-card is-expandable">
+				<p class="ts-dates">Oct 2026 — Present</p>
+				<p class="ts-title"><span class="ts-chunk">PhD,</span> <span class="ts-chunk">Astrostatistics</span></p>
+				<p class="ts-where">Macquarie University<br>Sydney, NSW, Australia</p>
+				<div class="ts-more"><div class="ts-more-inner">
+					<p class="ts-more-label">Thesis</p>
+					<p class="ts-title"><span class="ts-chunk">High Angular Resolution Imaging</span> <span class="ts-chunk">with Machine Learning</span> <span class="ts-chunk">for Planet Formation</span></p>
 				</div></div>
 				<p class="ts-toggle"><span class="ts-toggle-text">Thesis</span> <span class="icon solid fa-chevron-down"></span></p>
 			</div>
@@ -249,70 +423,22 @@
 		<div class="ts-item ts-item--research">
 			<span class="ts-node"></span>
 			<div class="ts-card">
-				<p class="ts-dates">October 2022 — May 2025</p>
-				<p class="ts-title">Light-curve Variability Analysis</p>
-				<p class="ts-where">Guest Researcher · Adrian Price-Whelan · Flatiron Institute · New York, NY, USA</p>
-				<p class="ts-info">Analyzing binary-star parameter sampling generated from SDSS-IV APOGEE radial-velocity data using The Joker to better understand light-curve variability in TESS binary candidates</p>
+				<p class="ts-dates">Jan 2027 — Present</p>
+				<p class="ts-title">Graduate Researcher</p>
+				<p class="ts-where">Australia Telescope National Facility<br>CSIRO</p>
+				<p class="ts-where">Supervisor: Ian Czekala</p>
 			</div>
 		</div>
 
-		<div class="ts-item ts-item--edu">
-			<span class="ts-node"></span>
-			<div class="ts-card">
-				<p class="ts-dates">September 2022 — March 2024</p>
-				<p class="ts-title">Master of Science, Data Science</p>
-				<p class="ts-where">University of Denver · Denver, CO, USA</p>
-			</div>
-		</div>
-
-		<div class="ts-item ts-item--research">
-			<span class="ts-node"></span>
-			<div class="ts-card">
-				<p class="ts-dates">March 2020 — May 2025</p>
-				<p class="ts-title">Light-curve Variability Analysis</p>
-				<p class="ts-where">Research Assistant · David W. Hogg · New York University · New York, NY, USA</p>
-				<p class="ts-info">Analyzing binary-star parameter sampling generated from SDSS-IV APOGEE radial-velocity data using The Joker to better understand light-curve variability in TESS binary candidates</p>
-			</div>
-		</div>
-
-		<div class="ts-item ts-item--edu">
-			<span class="ts-node"></span>
-			<div class="ts-card">
-				<p class="ts-dates">September 2018 — May 2022</p>
-				<p class="ts-title">Bachelor of Science, Physics with a Minor in Astronomy</p>
-				<p class="ts-where">New York University · New York, NY, USA</p>
-			</div>
-		</div>
-
-		<div class="ts-item ts-item--edu">
-			<span class="ts-node"></span>
-			<div class="ts-card">
-				<p class="ts-dates">August 2014 — May 2018</p>
-				<p class="ts-title">Highschool Diploma</p>
-				<p class="ts-where">Desert Mountain High School · Scottsdale, AZ, USA</p>
-			</div>
-		</div>
-
-		<!-- Teaching entry template (put it in date order):
-		<div class="ts-item ts-item--teach">
-			<span class="ts-node"></span>
-			<div class="ts-card">
-				<p class="ts-dates">YEAR — YEAR</p>
-				<p class="ts-title">[Role / course]</p>
-				<p class="ts-where">[Institution · City]</p>
-				<p class="ts-info">[Optional description]</p>
-			</div>
-		</div>
-		-->
 
 	</div>
 </div>
 
 <div class="ts-controls">
-	<button class="ts-btn ts-prev" aria-label="Newer">
+	<button class="ts-btn ts-prev" aria-label="Earlier">
 		<span class="icon solid fa-chevron-left"></span>
 	</button>
-	<button class="ts-btn ts-next" aria-label="Older">
+	<button class="ts-btn ts-next" aria-label="Later">
 		<span class="icon solid fa-chevron-right"></span>
 	</button>
 </div>
@@ -336,9 +462,26 @@
 		var AMP = 45, GAP = 22;   // wave amplitude and card-to-node gap (px)
 
 		track.style.setProperty('--ts-amp', AMP + 'px');
+
+		// "Where" lines wrap at the · separators, not mid-phrase
+		var wheres = track.querySelectorAll('.ts-where');
+		for (var i = 0; i < wheres.length; i++) {
+			var w = wheres[i];
+			if (w.children.length) continue;
+			var parts = w.textContent.split(/\s*·\s*/);
+			w.innerHTML = '';
+			parts.forEach(function(t, k) {
+				var c = document.createElement('span');
+				c.className = 'ts-chunk';
+				c.textContent = t + (k < parts.length - 1 ? ' ·' : '');
+				w.appendChild(c);
+				if (k < parts.length - 1) w.appendChild(document.createTextNode(' '));
+			});
+		}
 		for (var i = 0; i < items.length; i++)
 			items[i].classList.add(i % 2 === 0 ? 'is-up' : 'is-down');
 
+		var startedAtEnd = false;
 		function draw() {
 			if (!scroller.offsetWidth) return;   // tab hidden; redraw when shown
 
@@ -360,16 +503,19 @@
 				pts.push([it.offsetLeft + it.offsetWidth / 2, mid + (i % 2 === 0 ? -AMP : AMP)]);
 			}
 			if (!pts.length) return;
-			var half = items[0].offsetWidth / 2;
-			var d = 'M' + (pts[0][0] - half) + ',' + mid +
-			        ' Q' + (pts[0][0] - half / 2) + ',' + pts[0][1] + ' ' + pts[0][0] + ',' + pts[0][1];
+			// Line starts at the first node and ends at the last, with no tails
+			var d = 'M' + pts[0][0] + ',' + pts[0][1];
 			for (var i = 1; i < pts.length; i++) {
 				var a = pts[i - 1], b = pts[i], cx = (b[0] - a[0]) / 2;
 				d += ' C' + (a[0] + cx) + ',' + a[1] + ' ' + (b[0] - cx) + ',' + b[1] + ' ' + b[0] + ',' + b[1];
 			}
-			var last = pts[pts.length - 1];
-			d += ' Q' + (last[0] + half / 2) + ',' + last[1] + ' ' + (last[0] + half) + ',' + mid;
 			path.setAttribute('d', d);
+
+			// First time the tab is visible, open at the far right (newest)
+			if (!startedAtEnd) {
+				startedAtEnd = true;
+				scroller.scrollLeft = scroller.scrollWidth;
+			}
 			updateButtons();
 		}
 
@@ -403,13 +549,15 @@
 		var expandables = track.querySelectorAll('.ts-card.is-expandable');
 		for (var i = 0; i < expandables.length; i++) (function(card) {
 			var item = card.parentNode;
+			var label = card.querySelector('.ts-toggle-text');
+			label.setAttribute('data-label', label.textContent);
 			card.setAttribute('role', 'button');
 			card.setAttribute('tabindex', '0');
 			card.setAttribute('aria-expanded', 'false');
 			function toggle() {
 				var open = item.classList.toggle('is-open');
 				card.setAttribute('aria-expanded', open);
-				card.querySelector('.ts-toggle-text').textContent = open ? 'Close' : 'Thesis';
+				label.textContent = open ? 'Close' : label.getAttribute('data-label');
 				// Keep the opened card in view once it has widened
 				if (open) setTimeout(function() {
 					var l = item.offsetLeft, r = l + item.offsetWidth;

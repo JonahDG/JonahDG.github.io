@@ -14,7 +14,7 @@ article, then starts the theme (`assets/js/main.js`).
 | -------------- | ------------------------ |
 | About          | `about.html`             |
 | Research       | `research.html`          |
-| Timeline & CV  | `timeline-snake.html`    |
+| Timeline & CV  | `timeline.html`          |
 | Baking         | `baking.html`            |
 | Contact        | `contact.html`           |
 | *(unlisted)*   | `elements.html`          |
@@ -24,7 +24,7 @@ article, then starts the theme (`assets/js/main.js`).
 Open the file and edit it. These are HTML **fragments** — start straight in with
 `<h2 class="major">…</h2>`; no `<html>`, `<head>`, or `<body>`. Everything that
 used to work inside the article still works, including `<style>` and `<script>`
-blocks (`timeline-snake.html` carries the CSS and JS for its own timeline).
+blocks (`timeline.html` carries the CSS and JS for its own timeline).
 
 Paths to images and PDFs are resolved relative to **`index.html`**, not to the
 partial — so keep writing `images/research/lightcurve.png`, not `../images/...`.

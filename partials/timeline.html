@@ -1,10 +1,10 @@
-<!-- Tab content: #TimelineSnake  —  included into index.html by assets/js/include.js
+<!-- Tab content: #Timeline  —  included into index.html by assets/js/include.js
      The "Timeline & CV" tab: one snaking timeline that scrolls horizontally, oldest on the left; opens scrolled to the newest (right).
      To add an entry: copy one <div class="ts-item ..."> block into .ts-track
      in date order. Type classes: ts-item--edu, ts-item--research, ts-item--teach. -->
 
 <style>
-	#TimelineSnake .ts-legend {
+	#Timeline .ts-legend {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 1.5em;
@@ -16,20 +16,20 @@
 		text-transform: uppercase;
 		color: rgba(255,255,255,0.65);
 	}
-	#TimelineSnake .ts-legend li { padding: 0; display: flex; align-items: center; gap: 0.5em; }
-	#TimelineSnake .ts-swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+	#Timeline .ts-legend li { padding: 0; display: flex; align-items: center; gap: 0.5em; }
+	#Timeline .ts-swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
 	/* Type colours */
-	#TimelineSnake { --ts-edu: #6fb7ff; --ts-research: #ffb86b; --ts-teach: #7ee0a1; }
-	#TimelineSnake .ts-swatch--edu      { background: var(--ts-edu); }
-	#TimelineSnake .ts-swatch--research { background: var(--ts-research); }
-	#TimelineSnake .ts-swatch--teach    { background: var(--ts-teach); }
-	#TimelineSnake .ts-item--edu      { --ts-c: var(--ts-edu); }
-	#TimelineSnake .ts-item--research { --ts-c: var(--ts-research); }
-	#TimelineSnake .ts-item--teach    { --ts-c: var(--ts-teach); }
+	#Timeline { --ts-edu: #6fb7ff; --ts-research: #ffb86b; --ts-teach: #7ee0a1; }
+	#Timeline .ts-swatch--edu      { background: var(--ts-edu); }
+	#Timeline .ts-swatch--research { background: var(--ts-research); }
+	#Timeline .ts-swatch--teach    { background: var(--ts-teach); }
+	#Timeline .ts-item--edu      { --ts-c: var(--ts-edu); }
+	#Timeline .ts-item--research { --ts-c: var(--ts-research); }
+	#Timeline .ts-item--teach    { --ts-c: var(--ts-teach); }
 
 	/* Horizontal scroller, with faded edges to hint there is more */
-	#TimelineSnake .ts-scroller {
+	#Timeline .ts-scroller {
 		overflow-x: auto;
 		overflow-y: hidden;
 		scroll-snap-type: x proximity;
@@ -38,20 +38,20 @@
 		-webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
 		mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
 	}
-	#TimelineSnake .ts-track {
+	#Timeline .ts-track {
 		position: relative;
 		display: flex;
 		width: max-content;
 		padding: 0 40px;
 		height: 560px;            /* JS resets this to fit the tallest card */
 	}
-	#TimelineSnake .ts-line {
+	#Timeline .ts-line {
 		position: absolute;
 		left: 0; top: 0;
 		pointer-events: none;
 		overflow: visible;
 	}
-	#TimelineSnake .ts-line path {
+	#Timeline .ts-line path {
 		fill: none;
 		stroke: rgba(255,255,255,0.35);
 		stroke-width: 2;
@@ -59,13 +59,13 @@
 	}
 
 	/* One column per entry; the node sits on the curve, the card above or below */
-	#TimelineSnake .ts-item {
+	#Timeline .ts-item {
 		position: relative;
 		flex: 0 0 260px;
 		height: 100%;
 		scroll-snap-align: center;
 	}
-	#TimelineSnake .ts-node {
+	#Timeline .ts-node {
 		position: absolute;
 		left: 50%;
 		width: 16px; height: 16px;
@@ -75,7 +75,7 @@
 		box-shadow: 0 0 0 4px rgba(27,31,34,0.85), 0 0 12px var(--ts-c);
 		z-index: 2;
 	}
-	#TimelineSnake .ts-card {
+	#Timeline .ts-card {
 		position: absolute;
 		left: 10px; right: 10px;
 		padding: 1em 1.1em;
@@ -87,7 +87,7 @@
 		box-sizing: border-box;
 	}
 	/* Short tick joining card to node */
-	#TimelineSnake .ts-card::after {
+	#Timeline .ts-card::after {
 		content: '';
 		position: absolute;
 		left: 50%;
@@ -95,24 +95,24 @@
 		height: 22px;
 		background: rgba(255,255,255,0.35);
 	}
-	#TimelineSnake .ts-item.is-up   .ts-card { bottom: calc(50% + var(--ts-amp) + 22px); }
-	#TimelineSnake .ts-item.is-up   .ts-card::after { top: 100%; }
-	#TimelineSnake .ts-item.is-down .ts-card { top: calc(50% + var(--ts-amp) + 22px); }
-	#TimelineSnake .ts-item.is-down .ts-card::after { bottom: 100%; }
-	#TimelineSnake .ts-item.is-up   .ts-node { top: calc(50% - var(--ts-amp)); }
-	#TimelineSnake .ts-item.is-down .ts-node { top: calc(50% + var(--ts-amp)); }
+	#Timeline .ts-item.is-up   .ts-card { bottom: calc(50% + var(--ts-amp) + 22px); }
+	#Timeline .ts-item.is-up   .ts-card::after { top: 100%; }
+	#Timeline .ts-item.is-down .ts-card { top: calc(50% + var(--ts-amp) + 22px); }
+	#Timeline .ts-item.is-down .ts-card::after { bottom: 100%; }
+	#Timeline .ts-item.is-up   .ts-node { top: calc(50% - var(--ts-amp)); }
+	#Timeline .ts-item.is-down .ts-node { top: calc(50% + var(--ts-amp)); }
 
 	/* Text — reset theme margins, then match the old timeline's look */
-	#TimelineSnake .ts-card p { margin: 0; padding: 0; }
-	#TimelineSnake .ts-card > * + * { margin-top: 0.4em; }
-	#TimelineSnake .ts-dates {
+	#Timeline .ts-card p { margin: 0; padding: 0; }
+	#Timeline .ts-card > * + * { margin-top: 0.4em; }
+	#Timeline .ts-dates {
 		font-size: 0.7em;
 		letter-spacing: 0.15em;
 		white-space: nowrap;      /* dates never wrap */
 		text-transform: uppercase;
 		color: rgba(255,255,255,0.5);
 	}
-	#TimelineSnake .ts-title {
+	#Timeline .ts-title {
 		font-size: 1.05em;
 		color: #ffffff;
 		line-height: 1.3;
@@ -120,67 +120,67 @@
 
 	/* Line breaks fall between chunks first (e.g. "Master of Science," | "Data Science");
 	   a chunk only breaks inside itself if it is wider than the whole card. */
-	#TimelineSnake .ts-chunk { display: inline-block; }
-	#TimelineSnake .ts-title,
-	#TimelineSnake .ts-where { text-wrap: balance; }
-	#TimelineSnake .ts-where {
+	#Timeline .ts-chunk { display: inline-block; }
+	#Timeline .ts-title,
+	#Timeline .ts-where { text-wrap: balance; }
+	#Timeline .ts-where {
 		font-size: 0.8em;
 		color: rgba(255,255,255,0.65);
 		line-height: 1.4;
 	}
-	#TimelineSnake .ts-info {
+	#Timeline .ts-info {
 		font-size: 0.75em;
 		color: rgba(255,255,255,0.55);
 		line-height: 1.45;
 	}
 
 	/* Expandable cards: click to reveal .ts-more; the column widens while open */
-	#TimelineSnake .ts-item { transition: flex-basis 0.35s ease; }
-	#TimelineSnake .ts-item.is-open { flex-basis: 380px; }
-	#TimelineSnake .ts-card.is-expandable {
+	#Timeline .ts-item { transition: flex-basis 0.35s ease; }
+	#Timeline .ts-item.is-open { flex-basis: 380px; }
+	#Timeline .ts-card.is-expandable {
 		cursor: pointer;
 		transition: background-color 0.2s, border-color 0.2s;
 	}
-	#TimelineSnake .ts-card.is-expandable:hover,
-	#TimelineSnake .ts-card.is-expandable:focus-visible {
+	#Timeline .ts-card.is-expandable:hover,
+	#Timeline .ts-card.is-expandable:focus-visible {
 		background-color: rgba(255,255,255,0.09);
 		border-color: rgba(255,255,255,0.3);
 		border-top-color: var(--ts-c);
 		outline: none;
 	}
-	#TimelineSnake .ts-more {
+	#Timeline .ts-more {
 		display: grid;
 		grid-template-rows: 0fr;
 		transition: grid-template-rows 0.35s ease;
 	}
-	#TimelineSnake .ts-card > .ts-more { margin-top: 0; }
-	#TimelineSnake .ts-item.is-open .ts-more { grid-template-rows: 1fr; }
-	#TimelineSnake .ts-more-inner { overflow: hidden; min-height: 0; }
-	#TimelineSnake .ts-more-inner > p { margin-top: 0.4em; }
-	#TimelineSnake .ts-more-inner > p:first-child {
+	#Timeline .ts-card > .ts-more { margin-top: 0; }
+	#Timeline .ts-item.is-open .ts-more { grid-template-rows: 1fr; }
+	#Timeline .ts-more-inner { overflow: hidden; min-height: 0; }
+	#Timeline .ts-more-inner > p { margin-top: 0.4em; }
+	#Timeline .ts-more-inner > p:first-child {
 		margin-top: 0.9em;
 		padding-top: 0.8em;
 		border-top: solid 1px rgba(255,255,255,0.15);
 	}
-	#TimelineSnake .ts-more-label {
+	#Timeline .ts-more-label {
 		font-size: 0.65em;
 		letter-spacing: 0.2em;
 		text-transform: uppercase;
 		color: var(--ts-c);
 	}
-	#TimelineSnake .ts-link {
+	#Timeline .ts-link {
 		color: #ffffff;
 		border-bottom: dotted 1px rgba(255,255,255,0.5);
 		text-decoration: none;
 	}
-	#TimelineSnake .ts-link:hover { border-bottom-color: transparent; color: var(--ts-c); }
-	#TimelineSnake .ts-link .icon { font-size: 0.7em; vertical-align: 0.15em; }
-	#TimelineSnake .ts-list { list-style: none; margin: 0.4em 0 0 0; padding: 0; text-align: center; }
-	#TimelineSnake .ts-list li { padding: 0; margin: 0; }
-	#TimelineSnake .ts-list li + li { margin-top: 0.8em; }
-	#TimelineSnake .ts-list p { margin: 0; }
-	#TimelineSnake .ts-list-name { font-size: 0.9em; color: #ffffff; line-height: 1.3; text-wrap: balance; }
-	#TimelineSnake .ts-list-when {
+	#Timeline .ts-link:hover { border-bottom-color: transparent; color: var(--ts-c); }
+	#Timeline .ts-link .icon { font-size: 0.7em; vertical-align: 0.15em; }
+	#Timeline .ts-list { list-style: none; margin: 0.4em 0 0 0; padding: 0; text-align: center; }
+	#Timeline .ts-list li { padding: 0; margin: 0; }
+	#Timeline .ts-list li + li { margin-top: 0.8em; }
+	#Timeline .ts-list p { margin: 0; }
+	#Timeline .ts-list-name { font-size: 0.9em; color: #ffffff; line-height: 1.3; text-wrap: balance; }
+	#Timeline .ts-list-when {
 		font-size: 0.6em;
 		letter-spacing: 0.15em;
 		text-transform: uppercase;
@@ -188,24 +188,24 @@
 		color: rgba(255,255,255,0.5);
 		margin-top: 0.2em !important;
 	}
-	#TimelineSnake .ts-list-info { font-size: 0.75em; color: rgba(255,255,255,0.6); line-height: 1.45; margin-top: 0.2em !important; }
-	#TimelineSnake .ts-toggle {
+	#Timeline .ts-list-info { font-size: 0.75em; color: rgba(255,255,255,0.6); line-height: 1.45; margin-top: 0.2em !important; }
+	#Timeline .ts-toggle {
 		font-size: 0.65em;
 		letter-spacing: 0.2em;
 		text-transform: uppercase;
 		color: rgba(255,255,255,0.5);
 	}
-	#TimelineSnake .ts-toggle .icon { display: inline-block; transition: transform 0.3s; }
-	#TimelineSnake .ts-item.is-open .ts-toggle .icon { transform: rotate(180deg); }
+	#Timeline .ts-toggle .icon { display: inline-block; transition: transform 0.3s; }
+	#Timeline .ts-item.is-open .ts-toggle .icon { transform: rotate(180deg); }
 
 	/* Controls, same style as the old carousels */
-	#TimelineSnake .ts-controls {
+	#Timeline .ts-controls {
 		display: flex;
 		justify-content: center;
 		gap: 1.5em;
 		margin: 1em 0 2em 0;
 	}
-	#TimelineSnake .ts-btn {
+	#Timeline .ts-btn {
 		width: 40px; height: 40px;
 		border-radius: 50%;
 		border: solid 1px rgba(255,255,255,0.3);
@@ -221,17 +221,17 @@
 		padding: 0;
 		box-shadow: none;
 	}
-	#TimelineSnake .ts-btn:hover {
+	#Timeline .ts-btn:hover {
 		background-color: rgba(255,255,255,0.075);
 		border-color: rgba(255,255,255,0.5);
 	}
-	#TimelineSnake .ts-btn:disabled { opacity: 0.3; cursor: default; }
+	#Timeline .ts-btn:disabled { opacity: 0.3; cursor: default; }
 
-	#TimelineSnake .cv-actions { text-align: center; margin-top: 1em; }
+	#Timeline .cv-actions { text-align: center; margin-top: 1em; }
 
 	@media screen and (max-width: 736px) {
-		#TimelineSnake .ts-item { flex-basis: 220px; }
-		#TimelineSnake .ts-dates { letter-spacing: 0.08em; }
+		#Timeline .ts-item { flex-basis: 220px; }
+		#Timeline .ts-dates { letter-spacing: 0.08em; }
 	}
 </style>
 
@@ -449,7 +449,7 @@
 
 <script>
 	(function() {
-		var root = document.getElementById('TimelineSnake');
+		var root = document.getElementById('Timeline');
 		if (!root) return;
 		var scroller = root.querySelector('.ts-scroller');
 		var track = root.querySelector('.ts-track');

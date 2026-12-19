@@ -41,30 +41,35 @@ The `id` and the `href` anchor must match.
 
 ## Recipes are different — they're real pages
 
-Recipes don't live in `partials/`. Each one is a standalone page under
-`recipes/`, so it has its own URL you can bookmark, share, or print:
+Recipes don't live in `partials/`. Each one is a standalone page in its own
+folder under `recipes/`, holding everything for that recipe, so it has its
+own URL you can bookmark, share, or print:
 
 ```
-recipes/_template.html        copy this to start a new recipe
-recipes/chocolate-babka.html  -> jonahdg.github.io/recipes/chocolate-babka.html
-assets/css/recipes.css        recipe layout, the Baking card grid, print rules
-images/baking/                photos
+recipes/_template/                         copy this folder to start a new recipe
+recipes/chocolate-babka/index.html         -> jonahdg.github.io/recipes/chocolate-babka/
+recipes/chocolate-babka/chocolate-babka.pdf   the Download PDF file
+recipes/chocolate-babka/photo.jpg          optional photo
+assets/css/recipes.css                     recipe layout, the Baking card grid, print rules
 ```
 
 `partials/baking.html` is just the index: a grid of cards linking out to those
 pages. To add a recipe:
 
-1. `cp recipes/_template.html recipes/my-recipe.html` and fill in the `[...]`
-   placeholders, including the JSON-LD block near the top.
-2. Copy one `<li>` card in `partials/baking.html` and point it at the new file.
-3. Optional: drop a photo in `images/baking/` and uncomment the `<img>`.
+1. `cp -r recipes/_template recipes/my-recipe` and fill in the `[...]`
+   placeholders in its `index.html`, including the JSON-LD block near the top.
+2. Copy one `<li>` card in `partials/baking.html` and point it at
+   `recipes/my-recipe/`.
+3. Optional: save a photo as `recipes/my-recipe/photo.jpg` and uncomment the
+   `<img>` in both the card and the page.
 
-**The one gotcha:** paths inside `recipes/*.html` need a leading `../`
-(`../images/baking/babka.jpg`), because those pages sit one folder down.
-Paths inside `partials/*.html` do not, because they end up inside `index.html`.
+**The one gotcha:** paths inside a recipe's `index.html` are relative to its
+own folder: files beside it need no prefix (`photo.jpg`), and site assets need
+`../../` (`../../assets/css/main.css`). Paths inside `partials/*.html` are
+relative to the top, because they end up inside `index.html`.
 
 Every recipe page has a Download PDF button that links to a PDF saved next to
-the page (`recipes/my-recipe.pdf`). Make that PDF by opening the recipe page
+the page (`recipes/my-recipe/my-recipe.pdf`). Make that PDF by opening the recipe page
 in a browser and choosing Print > Save as PDF: `recipes.css` has an
 `@media print` block that swaps the dark theme for black-on-white, drops the
 nav and background, and keeps ingredients and steps from splitting across

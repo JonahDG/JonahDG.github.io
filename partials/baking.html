@@ -18,20 +18,22 @@
 
 	<!--
 		ONE CARD PER RECIPE. To add one:
-		  1. cp recipes/_template.html recipes/my-recipe.html  and fill it in
-		  2. copy a <li> block below, point the href at it, update the title/note
-		  3. optional: add a photo to images/baking/ and uncomment the <img>
+		  1. cp -r recipes/_template recipes/my-recipe  and fill in its index.html
+		  2. copy a <li> block below, point the href at recipes/my-recipe/,
+		     update the title/note
+		  3. optional: save a photo as recipes/my-recipe/photo.jpg and
+		     uncomment the <img>
 
-		Paths in THIS file are relative to index.html (so images/baking/..., not
-		../images/baking/...). Inside recipes/*.html they need the leading ../ —
-		that trips everyone up once.
+		Paths in THIS file are relative to index.html (recipes/my-recipe/photo.jpg).
+		Inside a recipe's own index.html they are relative to its folder
+		(photo.jpg, ../../assets/...) — that trips everyone up once.
 
 	-->
 	<ul class="recipe-cards">
 
 		<li>
-			<a href="recipes/chewy-ginger-molasses-cookies.html">
-				<!-- <img src="images/baking/chewy-ginger-molasses-cookies.jpg" alt="Ginger molasses cookies" /> -->
+			<a href="recipes/chewy-ginger-molasses-cookies/">
+				<!-- <img src="recipes/chewy-ginger-molasses-cookies/photo.jpg" alt="Ginger molasses cookies" /> -->
 				<div class="card-body">
 					<div class="card-title">Chewy Ginger Molasses Cookies</div>
 					<div class="card-note">Classic or vegan · 24–30 cookies</div>
@@ -41,8 +43,8 @@
 
 		<!--
 		<li>
-			<a href="recipes/chocolate-babka.html">
-				<img src="images/baking/chocolate-babka.jpg" alt="A sliced chocolate babka" />
+			<a href="recipes/chocolate-babka/">
+				<img src="recipes/chocolate-babka/photo.jpg" alt="A sliced chocolate babka" />
 				<div class="card-body">
 					<div class="card-title">Chocolate Babka</div>
 					<div class="card-note">Overnight cold ferment · 1 loaf</div>

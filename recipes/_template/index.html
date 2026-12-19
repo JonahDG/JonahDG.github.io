@@ -1,15 +1,22 @@
 <!DOCTYPE HTML>
 <!--
-	RECIPE TEMPLATE  —  copy this file, don't edit it.
+	RECIPE TEMPLATE  —  copy this folder, don't edit it.
 
-		cp recipes/_template.html recipes/chocolate-babka.html
+		cp -r recipes/_template recipes/chocolate-babka
+
+	Each recipe is a folder holding everything for that recipe:
+		recipes/chocolate-babka/index.html            this page
+		recipes/chocolate-babka/chocolate-babka.pdf   the Download PDF file
+		recipes/chocolate-babka/photo.jpg             optional photo
+	Its address is jonahdg.github.io/recipes/chocolate-babka/
 
 	Then work top to bottom: the <title>, the meta description, the JSON-LD
 	block, then the page itself. Everything you need to change is marked with
 	square brackets like [this].
 
-	Paths are relative to THIS folder (recipes/), so assets and images need a
-	leading ../  —  e.g. ../images/baking/babka.jpg. This is different from the
+	Paths are relative to THIS folder (recipes/my-recipe/). Files in the same
+	folder need no prefix (photo.jpg); site assets need ../../ to climb back
+	to the top (../../assets/css/main.css). This is different from the
 	partials/ files, where paths are relative to index.html instead.
 
 	Last step: add a card for it to partials/baking.html so it shows up on the
@@ -21,8 +28,8 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content="[One sentence about the recipe. This is what shows up under the link in Google results.]" />
-		<link rel="stylesheet" href="../assets/css/main.css" />
-		<link rel="stylesheet" href="../assets/css/recipes.css?v=4" />
+		<link rel="stylesheet" href="../../assets/css/main.css" />
+		<link rel="stylesheet" href="../../assets/css/recipes.css?v=4" />
 
 		<!--
 			Structured data. This is what lets Google show the recipe as a rich
@@ -41,7 +48,7 @@
 			"name": "[Recipe Name]",
 			"author": { "@type": "Person", "name": "Jonah Goldfine" },
 			"description": "[Same one sentence as the meta description above.]",
-			"image": ["../images/baking/[photo].jpg"],
+			"image": ["https://jonahdg.github.io/recipes/[recipe-name]/photo.jpg"],
 			"datePublished": "[YYYY-MM-DD]",
 			"recipeCategory": "Dessert",
 			"recipeYield": "[1 loaf]",
@@ -68,7 +75,7 @@
 
 		<div class="recipe-shell">
 
-			<p class="recipe-back"><a href="../#Baking">&larr; Back to baking</a></p>
+			<p class="recipe-back"><a href="../../#Baking">&larr; Back to baking</a></p>
 
 			<article class="recipe-panel">
 
@@ -80,10 +87,10 @@
 					straight to the recipe.]
 				</p>
 
-				<!-- Optional photo. Put the file in images/baking/ first. -->
+				<!-- Optional photo. Put it in this folder as photo.jpg first. -->
 				<!--
 				<figure class="recipe-hero">
-					<img src="../images/baking/[photo].jpg" alt="[Describe the photo]" />
+					<img src="photo.jpg" alt="[Describe the photo]" />
 					<figcaption>[Caption]</figcaption>
 				</figure>
 				-->
@@ -152,7 +159,7 @@
 			</article>
 
 			<footer class="recipe-footer">
-				<p>&copy; Jonah Goldfine &middot; <a href="../">jonahdg.github.io</a></p>
+				<p>&copy; Jonah Goldfine &middot; <a href="../../">jonahdg.github.io</a></p>
 			</footer>
 
 		</div>

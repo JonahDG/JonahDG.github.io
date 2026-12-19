@@ -22,7 +22,7 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content="[One sentence about the recipe. This is what shows up under the link in Google results.]" />
 		<link rel="stylesheet" href="../assets/css/main.css" />
-		<link rel="stylesheet" href="../assets/css/recipes.css" />
+		<link rel="stylesheet" href="../assets/css/recipes.css?v=2" />
 
 		<!--
 			Structured data. This is what lets Google show the recipe as a rich
@@ -144,7 +144,9 @@
 				</div>
 
 				<ul class="actions no-print">
-					<li><button class="button primary icon solid fa-print" onclick="window.print()">Print / Save as PDF</button></li>
+					<!-- Download button: open this page, Print > Save as PDF, save it next to this
+					     file as [recipe-name].pdf, and point the href at it. Re-save after edits. -->
+					<li><a href="[recipe-name].pdf" class="button primary icon solid fa-download" download>Download PDF</a></li>
 				</ul>
 
 			</article>

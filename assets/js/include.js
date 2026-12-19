@@ -53,7 +53,9 @@
 	for (var i = 0; i < targets.length; i++)
 		jobs.push((function(el) {
 			var url = el.getAttribute('data-include');
-			return fetch(url)
+			// no-cache: always ask the server whether the file changed, so edits
+			// to a partial show up on a normal reload instead of a stale copy.
+			return fetch(url, { cache: 'no-cache' })
 				.then(function(res) {
 					if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
 					return res.text();

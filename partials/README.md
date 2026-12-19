@@ -63,11 +63,13 @@ pages. To add a recipe:
 (`../images/baking/babka.jpg`), because those pages sit one folder down.
 Paths inside `partials/*.html` do not, because they end up inside `index.html`.
 
-Every recipe page has a Print / Save as PDF button. `recipes.css` has an
+Every recipe page has a Download PDF button that links to a PDF saved next to
+the page (`recipes/my-recipe.pdf`). Make that PDF by opening the recipe page
+in a browser and choosing Print > Save as PDF: `recipes.css` has an
 `@media print` block that swaps the dark theme for black-on-white, drops the
 nav and background, and keeps ingredients and steps from splitting across
-pages — so you get a usable kitchen printout without maintaining a separate
-PDF of each recipe.
+pages. **Re-save the PDF whenever you edit the recipe**, or the download goes
+stale.
 
 ## Previewing locally
 

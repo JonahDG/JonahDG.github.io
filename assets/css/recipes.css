@@ -158,6 +158,7 @@
 /* Ingredients: one per line, quantity and item on the same row. */
 
 .ingredients {
+	list-style: none;      /* the theme adds bullets to every <ul> */
 	margin: 0 0 1.5rem 0;
 	padding: 0;
 }
@@ -177,19 +178,42 @@
 		font-weight: 600;
 	}
 
+	/* Variant lines under an ingredient, e.g. "Classic: …" / "Vegan: …",
+	   lined up with the ingredient name rather than the quantity. */
+	.ingredients .opt {
+		display: block;
+		padding-left: 5.5rem;
+		font-size: 0.9em;
+		color: rgba(255, 255, 255, 0.7);
+	}
+
+	/* A small aside inside the ingredient list. */
+	.ingredients li.aside {
+		border-bottom: none;
+		font-size: 0.85em;
+		font-style: italic;
+		color: rgba(255, 255, 255, 0.6);
+	}
+
 	/* A sub-heading inside the ingredient list, e.g. "For the filling". */
 	.ingredients li.group {
-		border-bottom: none;
-		padding-top: 1.25rem;
-		font-size: 0.7rem;
-		letter-spacing: 0.2rem;
+		padding: 1.75rem 0 0.4rem 0;
+		border-bottom: solid 1px rgba(255, 255, 255, 0.35);
+		font-size: 0.85rem;
+		font-weight: 600;
+		letter-spacing: 0.15rem;
 		text-transform: uppercase;
-		color: rgba(255, 255, 255, 0.5);
+		color: #ffffff;
+	}
+
+	.ingredients li.group:first-child {
+		padding-top: 0;
 	}
 
 /* Method: auto-numbered steps. */
 
 .steps {
+	list-style: none;      /* the theme adds "1." to every <ol>; we draw our own circles */
 	counter-reset: step;
 	margin: 0;
 	padding: 0;

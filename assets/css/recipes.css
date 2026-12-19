@@ -163,10 +163,11 @@
 	padding: 0;
 }
 
-	/* Hanging indent: a long ingredient name wraps under itself, not under the weight. */
+	/* The weight sits in a fixed left column; the name, its wrapped lines and
+	   any Classic/Vegan lines all start at the same edge to its right. */
 	.ingredients li {
+		position: relative;
 		padding: 0.5rem 0 0.5rem 5.5rem;
-		text-indent: -5.5rem;
 		border-bottom: solid 1px rgba(255, 255, 255, 0.1);
 	}
 
@@ -175,9 +176,8 @@
 	}
 
 	.ingredients .qty {
-		display: inline-block;
-		min-width: 5.5rem;
-		text-indent: 0;
+		position: absolute;
+		left: 0;
 		font-weight: 600;
 	}
 
@@ -185,7 +185,6 @@
 	   lined up with the ingredient name rather than the quantity. */
 	.ingredients .opt {
 		display: block;
-		text-indent: 0;
 		font-size: 0.9em;
 		color: rgba(255, 255, 255, 0.7);
 	}
@@ -193,7 +192,6 @@
 	/* A small aside inside the ingredient list. */
 	.ingredients li.aside {
 		padding-left: 0;
-		text-indent: 0;
 		border-bottom: none;
 		font-size: 0.85em;
 		font-style: italic;
@@ -203,7 +201,6 @@
 	/* A sub-heading inside the ingredient list, e.g. "For the filling". */
 	.ingredients li.group {
 		padding: 1.75rem 0 0.4rem 0;
-		text-indent: 0;
 		border-bottom: solid 1px rgba(255, 255, 255, 0.35);
 		font-size: 0.85rem;
 		font-weight: 600;
